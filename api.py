@@ -46,7 +46,11 @@ def getreadings(sensor_datas:sensor_data):
         currentdata = conn.read(spreadsheet=url)
 
         gshist = pd.concat([currentdata, new_df], ignore_index=True)
-
+        
+        print(currentdata)
+        print(new_df)
+        print(gshist)
+        
         conn.update(
         spreadsheet=url,
         data=gshist
