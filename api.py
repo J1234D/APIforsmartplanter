@@ -45,7 +45,7 @@ def getreadings(sensor_datas:sensor_data):
     
     global last_log_time, new_data
 
-    LOG_INTERVAL_SECONDS = 3600
+    LOG_INTERVAL_SECONDS = 0
     reading_time = sensor_datas.timestamp
 
     if (
@@ -57,13 +57,14 @@ def getreadings(sensor_datas:sensor_data):
         last_log_time = reading_time
 
         new_data = sensor_datas.model_dump()
-        
+        print("APPENDING TO SHEET")
         sheet.append_row([
     new_data["timestamp"].isoformat(),
     new_data["moisture"],
     new_data["ph"],
     new_data["is_day"]
 ])
+        print("APPEND COMPLETE")
         return {"status": "success"}
        
 
