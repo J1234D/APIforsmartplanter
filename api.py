@@ -2,17 +2,26 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from datetime import datetime
 import pandas as pd
-import streamlit as st
-from streamlit_gsheets import GSheetsConnection
+import gspread
+from google.oauth2.service_account import Credentials
 
 app = FastAPI()
 
 last_log_time = None
 new_data = None
 
-url = "https://docs.google.com/spreadsheets/d/1gXayRgKjMIQbdDOdY2pIJZIt_hkpBh0lCF5P84D5olM/edit?gid=0#gid=0"
+SCOPES = [
+    "https://www.googleapis.com/auth/spreadsheets"
+]
 
-conn = st.connection("gsheets", type=GSheetsConnection)
+creds = Credentials.from_service_account_file(
+    "service_account.json",
+    scopes=SCOPES
+)
+
+client = gspread.authorize(creds)
+
+sheet = client.open("SmartPlanterHistory").sheet1
 
 class sensor_data(BaseModel):
     moisture : float
@@ -42,19 +51,13 @@ def getreadings(sensor_datas:sensor_data):
 
         new_data = sensor_datas.model_dump()
         new_df = pd.DataFrame([new_data])
-
-        currentdata = conn.read(spreadsheet=url)
-
-        gshist = pd.concat([currentdata, new_df], ignore_index=True)
         
-
-        print("Before Update")
-        conn.update(
-        spreadsheet=url,
-        data=gshist
-     )
-        print("After Update")
-
+        sheet.append_row([
+    new_data["timestamp"],
+    new_data["moisture"],
+    new_data["ph"],
+    new_data["is_day"]
+])
         return {"status": "success"}
        
 
@@ -73,7 +76,7 @@ def givereadings():
 
 @app.get("/history")
 def givehistory():
-   
-   currentdata = conn.read(spreadsheet=url)
-   df_dict = currentdata.to_dict(orient="records")
+   records = sheet.get_all_records()
+   df = pd.DataFrame(records)
+   df_dict = df.to_dict(orient="records")
    return df_dict
