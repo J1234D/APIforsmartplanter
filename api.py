@@ -59,7 +59,7 @@ def getreadings(sensor_datas:sensor_data):
         new_data = sensor_datas.model_dump()
         
         sheet.append_row([
-    new_data["timestamp"],
+    new_data["timestamp"].isoformat(),
     new_data["moisture"],
     new_data["ph"],
     new_data["is_day"]
@@ -77,8 +77,11 @@ def getreadings(sensor_datas:sensor_data):
 def givereadings():
     if new_data is None:
         return {"error": "No sensor data received yet"}
+    
+    response = new_data.copy()
+    response["timestamp"] = response["timestamp"].isoformat()
 
-    return new_data
+    return response
 
 @app.get("/history")
 def givehistory():
