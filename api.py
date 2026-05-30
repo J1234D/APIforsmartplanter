@@ -4,6 +4,8 @@ from datetime import datetime
 import pandas as pd
 import gspread
 from google.oauth2.service_account import Credentials
+import json
+import os
 
 app = FastAPI()
 
@@ -14,8 +16,12 @@ SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets"
 ]
 
-creds = Credentials.from_service_account_file(
-    "service_account.json",
+creds_dict = json.loads(
+    os.environ["GOOGLE_CREDENTIALS"]
+)
+
+creds = Credentials.from_service_account_info(
+    creds_dict,
     scopes=SCOPES
 )
 
@@ -50,7 +56,6 @@ def getreadings(sensor_datas:sensor_data):
         last_log_time = reading_time
 
         new_data = sensor_datas.model_dump()
-        new_df = pd.DataFrame([new_data])
         
         sheet.append_row([
     new_data["timestamp"],
