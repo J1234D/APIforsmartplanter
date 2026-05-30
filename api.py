@@ -20,6 +20,10 @@ class sensor_data(BaseModel):
     is_day : bool
     timestamp : datetime
 
+@app.get("/")
+def root():
+    return {"status": "running"}
+
 @app.post("/sensor_readings")
 def getreadings():
     pass
