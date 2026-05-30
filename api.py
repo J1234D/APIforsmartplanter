@@ -45,7 +45,7 @@ def getreadings(sensor_datas:sensor_data):
     
     global last_log_time, new_data
 
-    LOG_INTERVAL_SECONDS = 0
+    LOG_INTERVAL_SECONDS = 10
     reading_time = sensor_datas.timestamp
 
     if (
