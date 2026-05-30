@@ -2,12 +2,18 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from datetime import datetime
 import pandas as pd
+import streamlit as st
+from streamlit_gsheets import GSheetsConnection
 
 app = FastAPI()
 
 last_log_time = None
 new_data = None
-   
+
+url = "https://docs.google.com/spreadsheets/d/1gXayRgKjMIQbdDOdY2pIJZIt_hkpBh0lCF5P84D5olM/edit?gid=0#gid=0"
+
+conn = st.connection("gsheets", type=GSheetsConnection)
+
 class sensor_data(BaseModel):
     moisture : float
     ph : float
@@ -31,14 +37,20 @@ def getreadings(sensor_datas:sensor_data):
     or (reading_time - last_log_time).total_seconds()
        >= LOG_INTERVAL_SECONDS
 ):
-        # save csv
+        # save gsheet
         last_log_time = reading_time
 
         new_data = sensor_datas.model_dump()
         new_df = pd.DataFrame([new_data])
-        csvhist = pd.read_csv("sensorhistory.csv")
-        csvhist = pd.concat([csvhist, new_df], ignore_index=True)
-        csvhist.to_csv("sensorhistory.csv",index=False)
+
+        currentdata = conn.read(spreadsheet=url)
+
+        gshist = pd.concat([currentdata, new_df], ignore_index=True)
+
+        conn.update(
+        spreadsheet=url,
+        data=gshist
+     )
         return {"status": "success"}
        
 
@@ -57,6 +69,7 @@ def givereadings():
 
 @app.get("/history")
 def givehistory():
-   df = pd.read_csv("sensorhistory.csv")
-   df_dict = df.to_dict(orient="records")
+   
+   currentdata = conn.read(spreadsheet=url)
+   df_dict = currentdata.to_dict(orient="records")
    return df_dict
