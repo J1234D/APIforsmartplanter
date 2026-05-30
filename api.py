@@ -47,14 +47,16 @@ def getreadings(sensor_datas:sensor_data):
 
         gshist = pd.concat([currentdata, new_df], ignore_index=True)
         
-        print(currentdata)
-        print(new_df)
-        print(gshist)
-        
-        conn.update(
+
+        try:
+            conn.update(
         spreadsheet=url,
         data=gshist
      )
+        except Exception as e:
+            print("GSHEET ERROR:", e)
+            raise
+        
         return {"status": "success"}
        
 
