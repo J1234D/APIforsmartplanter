@@ -13,7 +13,8 @@ last_log_time = None
 new_data = None
 
 SCOPES = [
-    "https://www.googleapis.com/auth/spreadsheets"
+    "https://www.googleapis.com/auth/spreadsheets",
+     "https://www.googleapis.com/auth/drive"
 ]
 
 creds_dict = json.loads(
@@ -27,7 +28,7 @@ creds = Credentials.from_service_account_info(
 
 client = gspread.authorize(creds)
 
-sheet = client.open("SmartPlanterHistory").sheet1
+sheet = client.open_by_url("https://docs.google.com/spreadsheets/d/1gXayRgKjMIQbdDOdY2pIJZIt_hkpBh0lCF5P84D5olM/edit?gid=0#gid=0").sheet1
 
 class sensor_data(BaseModel):
     moisture : float
