@@ -1,18 +1,12 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from datetime import datetime
-import random
 import pandas as pd
 
 app = FastAPI()
 
-#Fake Sensor Data (for testing only)
-def get_sensor_data():
-    return {
-        "moisture": random.randint(20, 80),
-        "ph": round(random.uniform(5.0, 8.0), 1),
-        "is_day" : random.choice([True, False])
-    }
+last_log_time = None
+new_data = None
    
 class sensor_data(BaseModel):
     moisture : float
@@ -25,22 +19,41 @@ def root():
     return {"status": "running"}
 
 @app.post("/sensor_readings")
-def getreadings():
-    pass
+def getreadings(sensor_datas:sensor_data):
+    
+    global last_log_time, new_data
+
+    LOG_INTERVAL_SECONDS = 3600
+    reading_time = sensor_datas.timestamp
+
+    if (
+    last_log_time is None
+    or (reading_time - last_log_time).total_seconds()
+       >= LOG_INTERVAL_SECONDS
+):
+        # save csv
+        last_log_time = reading_time
+
+        new_data = sensor_datas.model_dump()
+        new_df = pd.DataFrame([new_data])
+        csvhist = pd.read_csv("sensorhistory.csv")
+        csvhist = pd.concat([csvhist, new_df], ignore_index=True)
+        csvhist.to_csv("sensorhistory.csv",index=False)
+        return {"status": "success"}
+       
+
+    
+    else:
+        new_data = sensor_datas.model_dump()
+        return {"status": "success"}
+
 
 @app.get("/sensor_readings")
 def givereadings():
-    data = get_sensor_data()
-    return data
+    if new_data is None:
+        return {"error": "No sensor data received yet"}
 
-@app.post("/log_data")
-def logdata(sensor_datas:sensor_data):
-    
-    new_data = sensor_datas.model_dump()
-    new_df = pd.DataFrame([new_data])
-    csvhist = pd.read_csv("sensorhistory.csv")
-    csvhist = pd.concat([csvhist, new_df], ignore_index=True)
-    csvhist.to_csv("sensorhistory.csv",index=False)
+    return new_data
 
 @app.get("/history")
 def givehistory():
