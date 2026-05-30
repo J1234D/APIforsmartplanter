@@ -9,7 +9,6 @@ import os
 
 app = FastAPI()
 
-last_log_time = None
 new_data = None
 
 SCOPES = [
@@ -30,6 +29,7 @@ client = gspread.authorize(creds)
 
 sheet = client.open_by_url("https://docs.google.com/spreadsheets/d/1gXayRgKjMIQbdDOdY2pIJZIt_hkpBh0lCF5P84D5olM/edit?gid=0#gid=0").sheet1
 
+
 class sensor_data(BaseModel):
     moisture : float
     ph : float
@@ -43,28 +43,38 @@ def root():
 @app.post("/sensor_readings")
 def getreadings(sensor_datas:sensor_data):
     
-    global last_log_time, new_data
+    global new_data
 
-    LOG_INTERVAL_SECONDS = 10
+    LOG_INTERVAL_SECONDS = 1800
     reading_time = sensor_datas.timestamp
 
+    records = sheet.get_all_records()
+
+    if records:
+        last_timestamp = records[-1]["timestamp"]
+    else:
+        last_timestamp = None
+
+
+    if last_timestamp is not None:
+        last_timestamp = datetime.fromisoformat(last_timestamp)
+
+
     if (
-    last_log_time is None
-    or (reading_time - last_log_time).total_seconds()
+    last_timestamp is None
+    or (reading_time - last_timestamp).total_seconds()
        >= LOG_INTERVAL_SECONDS
 ):
         # save gsheet
-        last_log_time = reading_time
-
         new_data = sensor_datas.model_dump()
-        print("APPENDING TO SHEET")
+    
         sheet.append_row([
     new_data["timestamp"].isoformat(),
     new_data["moisture"],
     new_data["ph"],
     new_data["is_day"]
 ])
-        print("APPEND COMPLETE")
+        
         return {"status": "success"}
        
 
