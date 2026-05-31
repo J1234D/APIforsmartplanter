@@ -6,6 +6,7 @@ import gspread
 from google.oauth2.service_account import Credentials
 import json
 import os
+from ntfy_alert import send_alert,get_plant_status
 
 app = FastAPI()
 
@@ -58,6 +59,25 @@ def getreadings(sensor_datas:sensor_data):
 
     if last_timestamp is not None:
         last_timestamp = datetime.fromisoformat(last_timestamp)
+    
+    new_data = sensor_datas.model_dump()
+    
+    status = get_plant_status(new_data["moisture"],new_data["ph"])
+
+    for issue in status:
+
+            if "Needs Water" in issue:
+                send_alert(
+        "⚠ Plant needs water!"
+    )
+
+            elif "Too Acidic" in issue:
+
+                send_alert("🧪 Soil is too acidic!")
+
+            elif "Too Alkaline" in issue:
+
+                send_alert("🧪 Soil is too alkaline!")
 
 
     if (
@@ -66,7 +86,6 @@ def getreadings(sensor_datas:sensor_data):
        >= LOG_INTERVAL_SECONDS
 ):
         # save gsheet
-        new_data = sensor_datas.model_dump()
     
         sheet.append_row([
     new_data["timestamp"].isoformat(),
@@ -74,11 +93,11 @@ def getreadings(sensor_datas:sensor_data):
     new_data["ph"],
     new_data["is_day"]
 ])
-        
+    
+
         return {"status": "success"}
        
-
-    
+        
     else:
         new_data = sensor_datas.model_dump()
         return {"status": "success"}

@@ -10,6 +10,7 @@ dependencies = [
     "google-auth>=2.53.0",
     "gspread>=5.12.4",
     "pandas>=3.0.3",
+    "requests>=2.34.2",
     "st-gsheets-connection>=0.1.0",
     "uvicorn>=0.48.0",
 ]
