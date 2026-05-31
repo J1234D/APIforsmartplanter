@@ -10,7 +10,7 @@ from ntfy_alert import (
 
 app = FastAPI()
 
-new_data = None
+live_data = {}
 
 
 class sensor_data(BaseModel):
@@ -36,7 +36,7 @@ def root():
 @app.post("/sensor_readings")
 def getreadings(sensor_datas: sensor_data):
 
-    global new_data
+    global live_data
 
     LOG_INTERVAL_SECONDS = 1800
 
@@ -44,6 +44,9 @@ def getreadings(sensor_datas: sensor_data):
 
     # Convert request data into dictionary
     new_data = sensor_datas.model_dump()
+    live_data[
+    new_data["plant_id"]
+] = new_data
 
     # ------------------------------
     # GET STATUS USING PLANT TYPE
@@ -169,21 +172,27 @@ def getreadings(sensor_datas: sensor_data):
 @app.get("/sensor_readings")
 def givereadings():
 
-    if new_data is None:
+    if not live_data:
 
         return {
             "error":
             "No sensor data received yet"
         }
 
-    response = new_data.copy()
+    response = {}
 
-    response["timestamp"] = (
-        response["timestamp"].isoformat()
-    )
+    for plant_id, plant in live_data.items():
+
+        plant_copy = plant.copy()
+
+        plant_copy["timestamp"] = (
+            plant_copy["timestamp"]
+            .isoformat()
+        )
+
+        response[plant_id] = plant_copy
 
     return response
-
 
 @app.get("/history")
 def givehistory():
