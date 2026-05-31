@@ -60,7 +60,11 @@ def getreadings(sensor_datas:sensor_data):
         last_timestamp = datetime.fromisoformat(last_timestamp)
 
 
-    if True:
+    if (
+    last_timestamp is None
+    or (reading_time - last_timestamp).total_seconds()
+       >= LOG_INTERVAL_SECONDS
+):
         # save gsheet
         new_data = sensor_datas.model_dump()
     
