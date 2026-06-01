@@ -146,6 +146,7 @@ def getreadings(sensor_datas: sensor_data):
         >= LOG_INTERVAL_SECONDS
 
     ):
+        print("SAVING TO FIREBASE")
 
         db.collection(
             "sensor_readings"
