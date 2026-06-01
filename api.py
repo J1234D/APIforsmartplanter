@@ -191,7 +191,7 @@ def getreadings(sensor_datas: sensor_data):
         # ALERTS
         # -----------------------------
 
-        for issue in status:
+        """for issue in status:
 
             if "Needs Water" in issue:
 
@@ -224,7 +224,7 @@ def getreadings(sensor_datas: sensor_data):
                     f"({new_data['plant_type']}) "
                     f"soil is too alkaline!"
 
-                )
+                )"""
     
 
     return {
