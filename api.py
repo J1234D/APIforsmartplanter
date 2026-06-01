@@ -176,54 +176,54 @@ def getreadings(sensor_datas: sensor_data):
     # PLANT STATUS
     # -----------------------------
 
-    status = get_plant_status(
+        status = get_plant_status(
 
-        new_data["plant_type"],
+            new_data["plant_type"],
 
-        new_data["moisture"],
+            new_data["moisture"],
 
-        new_data["ph"]
+            new_data["ph"]
 
-    )
+        )
 
-    # -----------------------------
-    # ALERTS
-    # -----------------------------
+        # -----------------------------
+        # ALERTS
+        # -----------------------------
 
-    for issue in status:
+        for issue in status:
 
-        if "Needs Water" in issue:
+            if "Needs Water" in issue:
 
-            send_alert(
+                send_alert(
 
-                f"⚠ Plant "
-                f"{new_data['plant_id']} "
-                f"({new_data['plant_type']}) "
-                f"needs water!"
+                    f"⚠ Plant "
+                    f"{new_data['plant_id']} "
+                    f"({new_data['plant_type']}) "
+                    f"needs water!"
 
-            )
+                )
 
-        elif "Too Acidic" in issue:
+            elif "Too Acidic" in issue:
 
-            send_alert(
+                send_alert(
 
-                f"🧪 Plant "
-                f"{new_data['plant_id']} "
-                f"({new_data['plant_type']}) "
-                f"soil is too acidic!"
+                    f"🧪 Plant "
+                    f"{new_data['plant_id']} "
+                    f"({new_data['plant_type']}) "
+                    f"soil is too acidic!"
 
-            )
+                )
 
-        elif "Too Alkaline" in issue:
+            elif "Too Alkaline" in issue:
 
-            send_alert(
+                send_alert(
 
-                f"🧪 Plant "
-                f"{new_data['plant_id']} "
-                f"({new_data['plant_type']}) "
-                f"soil is too alkaline!"
+                    f"🧪 Plant "
+                    f"{new_data['plant_id']} "
+                    f"({new_data['plant_type']}) "
+                    f"soil is too alkaline!"
 
-            )
+                )
     
 
     return {
