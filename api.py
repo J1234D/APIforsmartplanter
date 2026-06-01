@@ -18,22 +18,28 @@ app = FastAPI()
 live_data = {}
 
 # -----------------------------------
+# ALERT STATE CACHE
+# -----------------------------------
+
+last_alert_state = {}
+
+# -----------------------------------
 # SENSOR MODEL
 # -----------------------------------
 
 class sensor_data(BaseModel):
 
-    plant_id : int
+    plant_id: int
 
-    plant_type : str
+    plant_type: str
 
-    moisture : float
+    moisture: float
 
-    ph : float
+    ph: float
 
-    is_day : bool
+    is_day: bool
 
-    timestamp : datetime
+    timestamp: datetime
 
 
 # -----------------------------------
@@ -56,6 +62,7 @@ def root():
 def getreadings(sensor_datas: sensor_data):
 
     global live_data
+    global last_alert_state
 
     LOG_INTERVAL_SECONDS = 300
 
@@ -75,10 +82,8 @@ def getreadings(sensor_datas: sensor_data):
         new_data["plant_id"]
     ] = new_data
 
-    
     # -----------------------------------
     # GET LAST SAVED RECORD
-    # FOR THIS PLANT ONLY
     # -----------------------------------
 
     docs = (
@@ -146,6 +151,7 @@ def getreadings(sensor_datas: sensor_data):
         >= LOG_INTERVAL_SECONDS
 
     ):
+
         print("SAVING TO FIREBASE")
 
         db.collection(
@@ -173,59 +179,78 @@ def getreadings(sensor_datas: sensor_data):
 
         })
 
-    # -----------------------------
+    # -----------------------------------
     # PLANT STATUS
-    # -----------------------------
+    # -----------------------------------
 
-        status = get_plant_status(
+    status = get_plant_status(
 
-            new_data["plant_type"],
+        new_data["plant_type"],
 
-            new_data["moisture"],
+        new_data["moisture"],
 
-            new_data["ph"]
+        new_data["ph"]
 
-        )
+    )
 
-        # -----------------------------
-        # ALERTS
-        # -----------------------------
+    # CURRENT ISSUES
+    current_issues = set(status)
 
-        """for issue in status:
+    plant_id = new_data["plant_id"]
 
-            if "Needs Water" in issue:
+    # PREVIOUS ISSUES
+    previous_issues = last_alert_state.get(
+        plant_id,
+        set()
+    )
 
-                send_alert(
+    # ONLY NEW ISSUES
+    new_issues = current_issues - previous_issues
 
-                    f"⚠ Plant "
-                    f"{new_data['plant_id']} "
-                    f"({new_data['plant_type']}) "
-                    f"needs water!"
+    # -----------------------------------
+    # ALERTS
+    # -----------------------------------
 
-                )
+    for issue in new_issues:
 
-            elif "Too Acidic" in issue:
+        if "Needs Water" in issue:
 
-                send_alert(
+            send_alert(
 
-                    f"🧪 Plant "
-                    f"{new_data['plant_id']} "
-                    f"({new_data['plant_type']}) "
-                    f"soil is too acidic!"
+                f"⚠ Plant "
+                f"{plant_id} "
+                f"({new_data['plant_type']}) "
+                f"needs water!"
 
-                )
+            )
 
-            elif "Too Alkaline" in issue:
+        elif "Too Acidic" in issue:
 
-                send_alert(
+            send_alert(
 
-                    f"🧪 Plant "
-                    f"{new_data['plant_id']} "
-                    f"({new_data['plant_type']}) "
-                    f"soil is too alkaline!"
+                f"🧪 Plant "
+                f"{plant_id} "
+                f"({new_data['plant_type']}) "
+                f"soil is too acidic!"
 
-                )"""
-    
+            )
+
+        elif "Too Alkaline" in issue:
+
+            send_alert(
+
+                f"🧪 Plant "
+                f"{plant_id} "
+                f"({new_data['plant_type']}) "
+                f"soil is too alkaline!"
+
+            )
+
+    # -----------------------------------
+    # UPDATE ALERT STATE
+    # -----------------------------------
+
+    last_alert_state[plant_id] = current_issues
 
     return {
         "status": "success"
