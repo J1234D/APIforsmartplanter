@@ -1,6 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException, Security
+from fastapi.security import APIKeyHeader
+from fastapi.openapi.docs import get_redoc_html
 from pydantic import BaseModel
 from datetime import datetime
+import os
 
 from firebase_config import db
 
@@ -9,7 +12,78 @@ from ntfy_alert import (
     get_plant_status
 )
 
-app = FastAPI()
+# -----------------------------------
+# FASTAPI APP
+# -----------------------------------
+
+app = FastAPI(
+
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None
+
+)
+
+# -----------------------------------
+# AUTHENTICATION
+# -----------------------------------
+
+api_key_header = APIKeyHeader(
+    name="x-api-key"
+)
+
+API_KEY = os.getenv("API_KEY")
+
+
+def verify_key(
+    api_key: str = Security(api_key_header)
+):
+
+    if api_key != API_KEY:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid API Key"
+        )
+
+    return api_key
+
+
+# -----------------------------------
+# PROTECTED REDOC
+# -----------------------------------
+
+@app.get(
+    "/redoc",
+    include_in_schema=False
+)
+def protected_redoc(
+    api_key: str = Depends(verify_key)
+):
+
+    return get_redoc_html(
+
+        openapi_url="/openapi.json",
+
+        title="Smart Planter API Docs"
+
+    )
+
+
+# -----------------------------------
+# PROTECTED OPENAPI JSON
+# -----------------------------------
+
+@app.get(
+    "/openapi.json",
+    include_in_schema=False
+)
+def protected_openapi(
+    api_key: str = Depends(verify_key)
+):
+
+    return app.openapi()
+
 
 # -----------------------------------
 # LIVE DATA CACHE
@@ -59,7 +133,13 @@ def root():
 # -----------------------------------
 
 @app.post("/sensor_readings")
-def getreadings(sensor_datas: sensor_data):
+def getreadings(
+
+    sensor_datas: sensor_data,
+
+    api_key: str = Depends(verify_key)
+
+):
 
     global live_data
     global last_alert_state
@@ -193,18 +273,15 @@ def getreadings(sensor_datas: sensor_data):
 
     )
 
-    # CURRENT ISSUES
     current_issues = set(status)
 
     plant_id = new_data["plant_id"]
 
-    # PREVIOUS ISSUES
     previous_issues = last_alert_state.get(
         plant_id,
         set()
     )
 
-    # ONLY NEW ISSUES
     new_issues = current_issues - previous_issues
 
     # -----------------------------------
@@ -262,7 +339,11 @@ def getreadings(sensor_datas: sensor_data):
 # -----------------------------------
 
 @app.get("/sensor_readings")
-def givereadings():
+def givereadings(
+
+    api_key: str = Depends(verify_key)
+
+):
 
     if not live_data:
 
@@ -294,7 +375,11 @@ def givereadings():
 # -----------------------------------
 
 @app.get("/history")
-def givehistory():
+def givehistory(
+
+    api_key: str = Depends(verify_key)
+
+):
 
     docs = (
 
