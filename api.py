@@ -17,7 +17,6 @@ app = FastAPI()
 
 live_data = {}
 
-
 # -----------------------------------
 # SENSOR MODEL
 # -----------------------------------
@@ -76,59 +75,7 @@ def getreadings(sensor_datas: sensor_data):
         new_data["plant_id"]
     ] = new_data
 
-    # -----------------------------
-    # PLANT STATUS
-    # -----------------------------
-
-    status = get_plant_status(
-
-        new_data["plant_type"],
-
-        new_data["moisture"],
-
-        new_data["ph"]
-
-    )
-
-    # -----------------------------
-    # ALERTS
-    # -----------------------------
-
-    for issue in status:
-
-        if "Needs Water" in issue:
-
-            send_alert(
-
-                f"⚠ Plant "
-                f"{new_data['plant_id']} "
-                f"({new_data['plant_type']}) "
-                f"needs water!"
-
-            )
-
-        elif "Too Acidic" in issue:
-
-            send_alert(
-
-                f"🧪 Plant "
-                f"{new_data['plant_id']} "
-                f"({new_data['plant_type']}) "
-                f"soil is too acidic!"
-
-            )
-
-        elif "Too Alkaline" in issue:
-
-            send_alert(
-
-                f"🧪 Plant "
-                f"{new_data['plant_id']} "
-                f"({new_data['plant_type']}) "
-                f"soil is too alkaline!"
-
-            )
-
+    
     # -----------------------------------
     # GET LAST SAVED RECORD
     # FOR THIS PLANT ONLY
@@ -224,6 +171,60 @@ def getreadings(sensor_datas: sensor_data):
                 new_data["is_day"]
 
         })
+
+    # -----------------------------
+    # PLANT STATUS
+    # -----------------------------
+
+    status = get_plant_status(
+
+        new_data["plant_type"],
+
+        new_data["moisture"],
+
+        new_data["ph"]
+
+    )
+
+    # -----------------------------
+    # ALERTS
+    # -----------------------------
+
+    for issue in status:
+
+        if "Needs Water" in issue:
+
+            send_alert(
+
+                f"⚠ Plant "
+                f"{new_data['plant_id']} "
+                f"({new_data['plant_type']}) "
+                f"needs water!"
+
+            )
+
+        elif "Too Acidic" in issue:
+
+            send_alert(
+
+                f"🧪 Plant "
+                f"{new_data['plant_id']} "
+                f"({new_data['plant_type']}) "
+                f"soil is too acidic!"
+
+            )
+
+        elif "Too Alkaline" in issue:
+
+            send_alert(
+
+                f"🧪 Plant "
+                f"{new_data['plant_id']} "
+                f"({new_data['plant_type']}) "
+                f"soil is too alkaline!"
+
+            )
+    
 
     return {
         "status": "success"
