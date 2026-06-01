@@ -68,10 +68,29 @@ def get_plant_status(
 
 def send_alert(message):
 
-    requests.post(
+    try:
 
-        "https://ntfy.sh/smartplanter-ststephens",
+        response = requests.post(
 
-        data=message.encode("utf-8")
+            "https://ntfy.sh/smartplanter-ststephens",
 
-    )
+            data=message.encode("utf-8")
+
+        )
+
+        print(
+            "Notification status:",
+            response.status_code
+        )
+
+        print(
+            "Notification message:",
+            message
+        )
+
+    except Exception as e:
+
+        print(
+            "Notification error:",
+            e
+        )
