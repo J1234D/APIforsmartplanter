@@ -300,6 +300,17 @@ def getreadings(
                 f"needs water!"
 
             )
+        
+            if "Too Much Water" in issue:
+
+                send_alert(
+
+                f"⚠ Plant "
+                f"{plant_id} "
+                f"({new_data['plant_type']}) "
+                f"Too Much Water!"
+
+            )
 
         elif "Too Acidic" in issue:
 
