@@ -73,20 +73,20 @@ Dashboard & Analytics
 
 ## Clone Repository
 
-```bash id="z2q2v3"
-git clone YOUR_API_REPO_LINK
+```bash 
+git clone https://github.com/J1234D/apiforsmartplanter
 cd smart-planter-api
 ```
 
 ## Install Dependencies
 
-```bash id="t6h3eo"
+```bash
 uv sync
 ```
 
 ## Run API Server
 
-```bash id="1d8w7w"
+```bash 
 uvicorn main:app --reload
 ```
 
@@ -104,7 +104,7 @@ Store secrets securely using environment variables or deployment secrets:
 
 # 📡 Example Sensor Payload
 
-```json id="1z3r2k"
+```json
 {
   "plant_id": "plant_1",
   "plant_type": "tomato",
