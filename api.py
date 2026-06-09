@@ -144,7 +144,7 @@ def getreadings(
     global live_data
     global last_alert_state
 
-    LOG_INTERVAL_SECONDS = 300
+    LOG_INTERVAL_SECONDS = 1800
 
     reading_time = sensor_datas.timestamp
 
@@ -398,6 +398,13 @@ def givehistory(
             "sensor_readings"
         )
 
+        .order_by(
+            "timestamp",
+            direction="DESCENDING"
+        )
+
+        .limit(1000)
+
         .stream()
 
     )
@@ -409,5 +416,7 @@ def givehistory(
         records.append(
             doc.to_dict()
         )
+
+    records.reverse()
 
     return records
