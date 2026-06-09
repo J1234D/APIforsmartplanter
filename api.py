@@ -4,6 +4,7 @@ from fastapi.openapi.docs import get_redoc_html
 from pydantic import BaseModel
 from datetime import datetime
 import os
+from fastapi.middleware.cors import CORSMiddleware
 
 from firebase_config import db
 
@@ -22,6 +23,14 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None
 
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # For testing
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # -----------------------------------
